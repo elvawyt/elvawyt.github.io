@@ -1,5 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>德芙的小家</title>
 <style>
+#wish{position:absolute;right:3%;top:108px;padding:11px 16px}#idea{width:100%;height:120px;resize:none;user-select:text;border:1px solid #dab88d;border-radius:16px;padding:14px;font:16px sans-serif;color:inherit;margin:8px 0}#hint{font-size:14px;color:#92532b}#privacy{font-size:12px;font-weight:400;margin:10px 0}#actions{display:flex;gap:9px}#actions button{flex:1;padding:13px 3px;font-size:14px}#submitWish{background:#ffc572}#actions button:disabled{opacity:.55}#shade{z-index:4}
+@media(max-width:850px){#wish{top:auto;bottom:19%;font-size:13px;padding:8px 12px}}@media(max-height:550px){#wish{top:84px;bottom:auto}}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#f5dbaf;color:#643a25;font: bold 15px "PingFang SC","Microsoft Yahei",sans-serif;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 button,.cream{font:inherit;color:inherit;background:#fff9eaf7;border:2px solid white;box-shadow:0 4px 0 #9e683756,0 6px 18px #59250022;border-radius:24px;cursor:pointer;transition:transform .16s}button:hover{transform:translateY(-3px);background:#fff4cc}button:active{transform:scale(.94)}
 header{position:absolute;inset:max(18px,env(safe-area-inset-top)) 3% auto;display:flex;gap:10px;align-items:start;pointer-events:none}header>*{pointer-events:auto}
@@ -19,4 +21,4 @@ nav button{box-shadow:none;background:transparent;border:none;width:clamp(74px,7
 <header><button id="profile" onclick="book()"><div id="avatar"></div><div>德芙<small id="lv"></small></div></button><div class="cream" id="meters"></div><div id="tools"><button onclick="menu(5)" aria-label="切换场景">📍<span id="place"></span>⌄</button><button onclick="photo()" aria-label="拍照">📷</button><button id="sound" aria-label="音效" onclick="s.mute=!s.mute;render();tone(600)"></button></div></header>
 <div id="say" role="status"></div><nav id="dock" class="cream"></nav><button hidden id="exit" onclick="finish()">结束玩耍</button>
 <div hidden id="shade" onclick="if(event.target===this)closeMenu()"><section class="cream" id="panel"><button id="close" onclick="closeMenu()">×</button><h2 id="title"></h2><div id="grid"></div><div id="detail"></div></section></div>
-<script src="game.js"></script></html>
+<script src="game.js"></script><script src="wish.js"></script></html>
