@@ -1,4 +1,4 @@
-const garments=new Image();garments.src='items.webp'
+const garments=new Image();garments.src='items.webp?v=4'
 const groups=['上装','下装','帽子','套装'],options=[
 ['不穿上衣','水手领','樱桃开衫','云朵卫衣','棒球夹克'],
 ['不穿下装','牛仔短裤','蜜桃纱裙','学院格裙','薄荷泡泡裤'],
@@ -20,24 +20,47 @@ if(hat){g.translate(p?316:307,p?61:64);g.rotate(p?.06:-.14);let width=[0,264,320
 g.restore()}
 function wardrobe(){
 panel('德芙的衣橱')
-let look=[...(s.look||[0,0,0,s.wear])],tab=look[3]?3:0
-$('detail').innerHTML='<div id="studio"><canvas width="410" height="430" id="mirror"></canvas><div id="tabs"></div><div id="rack"></div><div id="buttons"><button id="clearLook">重置</button><button id="shuffle">随机搭配</button><button id="dressUp">穿好啦</button></div></div>'
-function redraw(){
-let ctx=$('mirror').getContext('2d');ctx.clearRect(0,0,410,430);dressed(ctx,look,205,420,371)
-for(let id of ['tabs','rack'])$(id).replaceChildren()
-groups.forEach((n,i)=>{let el=document.createElement('button');el.textContent=n;el.className=i===tab?'chosen':'';el.onclick=()=>{tab=i;redraw()};$('tabs').append(el)})
-options[tab].forEach((name,k)=>{
-let el=document.createElement('button'),cv=document.createElement('canvas');cv.width=142;cv.height=125;let g=cv.getContext('2d')
+const original=[...(s.look||[0,0,0,s.wear])]
+let look=original.slice(),tab=look[3]?3:0
+$('detail').innerHTML='<div id="studio"><canvas width="410" height="430" id="mirror"></canvas><small id="fitLabel" role="status"></small><div id="tabs"></div><div id="rack"></div><div id="buttons"><button id="clearLook">还原</button><button id="shuffle">随机搭配</button><button id="dressUp">穿好啦</button></div></div>'
+const mirror=$('mirror'),rack=$('rack'),tabs=$('tabs'),status=$('fitLabel')
+const desc=()=>look.map((n,i)=>n?options[i][n]:'').filter(Boolean).join(' · ')||'原毛'
+let persisted=true
+function apply(){
+s.look=look.slice();s.wear=look[3];s.sleep=false;until=0;persisted=save();draw();tone(650)}
+function draw(){
+if(mirror!==$('mirror'))return
+let ctx=mirror.getContext('2d');ctx.clearRect(0,0,410,430);dressed(ctx,look,205,420,371)
+status.textContent=desc()+(persisted?' · 点选即穿':' · 未能保存到浏览器')
+let asset=tab===3?imgs[2]:garments
+if(!asset.naturalWidth){
+status.textContent=asset.complete?'图片未加载，点这里重试':'正在加载衣服…'
+if(asset.complete){let retry=document.createElement('button');retry.textContent='重新加载';retry.onclick=()=>{asset.src=asset.src.split('?')[0]+'?retry='+Date.now();draw()};status.append(retry)}
+}
+for(let [i,el] of Array.from(tabs.children).entries())el.className=i===tab?'chosen':''
+for(let [k,el] of Array.from(rack.children).entries()){
+let cv=el.firstChild,g=cv.getContext('2d');g.clearRect(0,0,142,125)
 if(tab===3)dog(g,k,0,71,122,120)
 else if(k)item(g,tab,k,71,14,130,97)
 else{g.fillStyle='#ad8968';g.font='50px sans-serif';g.fillText('∅',50,79)}
-el.append(cv,name);el.className=look[tab]===k&&!(tab===3&&look.slice(0,3).some(Boolean))?'chosen':''
-el.onclick=()=>{if(tab===3)look=[0,0,0,k];else{look[3]=0;look[tab]=k}tone(650);redraw()}
-$('rack').append(el)})}
-$('clearLook').onclick=()=>{look=[0,0,0,0];redraw()}
-$('shuffle').onclick=()=>{tab=0;look=[1,2,3].map(()=>1+Math.floor(Math.random()*4)).concat(0);redraw()}
-$('dressUp').onclick=()=>{s.look=look;s.wear=look[3];closeMenu();let desc=look.map((n,i)=>n?options[i][n]:'').filter(Boolean).join(' · ')||'原毛';act('换装 · '+desc,look.some(Boolean)?pick(['快拍一张，我保证不眨眼！','我转过来，你看合身吗？','今天穿这身去哪儿呀？',desc.split(' · ').pop()+'！我喜欢这个。']):'毛茸茸的我回来啦！',[0,3],'✨',0)}
-redraw();Promise.allSettled([garments,...imgs].map(im=>im.decode())).then(()=>{if($('mirror'))redraw()})}
+let selected=look[tab]===k&&!(tab===3&&look.slice(0,3).some(Boolean))
+el.className=selected?'chosen':'';el.setAttribute('aria-pressed',String(selected))
+el.disabled=!!k&&!asset.naturalWidth
+}}
+function show(i){
+tab=i;rack.replaceChildren()
+options[i].forEach((name,k)=>{
+let el=document.createElement('button'),cv=document.createElement('canvas');cv.width=142;cv.height=125
+el.append(cv,name)
+el.onclick=()=>{if(i===3)look=[0,0,0,k];else{look[3]=0;look[i]=k}apply()}
+rack.append(el)})
+draw()}
+groups.forEach((name,i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>show(i);tabs.append(el)})
+$('clearLook').onclick=()=>{look=original.slice();show(look[3]?3:0);apply()}
+$('shuffle').onclick=()=>{look=[1,2,3].map(()=>1+Math.floor(Math.random()*4)).concat(0);show(0);apply()}
+$('dressUp').onclick=()=>{closeMenu();if(look.join()!==original.join())act('换装 · '+desc(),look.some(Boolean)?pick(['快拍一张，我保证不眨眼！','我转过来，你看合身吗？','今天穿这身去哪儿呀？',desc().split(' · ').pop()+'！我喜欢这个。']):'毛茸茸的我回来啦！',[0,3],'✨',0)}
+for(let im of [garments,imgs[1],imgs[2]]){im.onload=draw;im.onerror=draw}
+show(tab)}
 let historyLines=[],idleUntil=0,idleText=''
 function pick(arr){let list=arr.filter(x=>!historyLines.includes(x));if(!list.length)list=arr.filter(x=>x!==historyLines.at(-1));if(!list.length)list=arr;let v=list[Math.floor(Math.random()*list.length)];historyLines.push(v);historyLines=historyLines.slice(-10);return v}
 const scenes=[
