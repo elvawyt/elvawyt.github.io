@@ -16,7 +16,7 @@ function tick(){let now=Date.now(),h=Math.max(0,now-s.time)/36e5;s.time=now;s.v=
 tick();setInterval(tick,15000)
 function pop(a,b,z='❤️',n=5){for(let i=0;i<n;i++)particles.push({a,b,z,u:Math.random()*120-60,v:70+Math.random()*100,k:t+Math.random()*320})}
 function act(label,reply,v=[],z='💕',p=1,d=2200,xp=2){
-tick();s.sleep=false;s.v=s.v.map((a,i)=>Math.max(0,Math.min(100,a+(v[i]||0))));s.xp+=xp;log(label);start=t;until=t+d;action=label;pose=p;icon=z;say(response(label,reply,z),d+600);pop(x,y-size*.62,z,6);tone(520);setTimeout(()=>tone(780),105);render()}
+tick();s.sleep=false;s.v=s.v.map((a,i)=>Math.max(0,Math.min(100,a+(v[i]||0))));s.xp+=xp;log(label);start=t;until=t+d;action=label;pose=p;icon=z;say(response(label,reply,z),d+600);pop(x,y-size*.62,z,6);reactSound(label);render()}
 const menus=[
 ['🥣 喂食',['🍗 鸡肉饭','🥩 牛肉餐','🥕 胡萝卜','🍎 苹果片','🦴 小饼干','💧 喝水']],
 ['💞 陪伴',['🖐️ 摸摸头','🫂 抱一抱','💗 轻轻安抚','🤝 握手','🎵 哼首歌','🌙 哄睡']],
@@ -47,7 +47,7 @@ function dog(g,out,p,a,b,h){let j=out?out-1:p,im=imgs[out?2:1];if(!im.naturalWid
 function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio,2);w.width=W*D;w.height=H*D;c.setTransform(D,0,0,D,0,0)}
 onresize=resize;resize()
 function symbol(z,a,b,r){c.font=r+'px "Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(z,a,b)}
-function begin(j){s.sleep=false;until=0;game={j,n:0,items:[],goal:j===1?10:3};$('dock').hidden=true;$('exit').hidden=false;round()}
+function begin(j){puppy("玩球");s.sleep=false;until=0;game={j,n:0,items:[],goal:j===1?10:3};$('dock').hidden=true;$('exit').hidden=false;round()}
 function round(){let g=game;g.items=[];g.moving=false
 if(g.j===1)for(let i=0;i<10;i++)g.items.push({x:.13+i%4*.245,y:.34+Math.floor(i/4)*.18})
 if(g.j===2){g.secret=Math.floor(Math.random()*3);for(let i=0;i<3;i++)g.items.push({x:.2+.3*i,y:.73})}

@@ -16,9 +16,16 @@ nav button{box-shadow:none;background:transparent;border:none;width:clamp(74px,7
 @media(max-width:850px){#meters{position:absolute;top:75px;left:50%;transform:translateX(-50%);gap:10px;padding:9px 13px;font-size:12px}i{width:min(19vw,85px);margin-top:5px}#avatar{width:44px;height:44px}#profile{font-size:16px;gap:6px;padding-right:10px}#tools{gap:5px}#tools button{min-width:40px;height:43px;padding:0 8px}#tools span{font-size:12px}nav{gap:0;padding:6px;width:min(96%,565px);justify-content:space-around}nav button{width:16.66%;font-size:13px}u{font-size:27px}#say{font-size:14px}#grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:380px){#tools span{display:none}#meters{gap:5px}}
 @media(max-height:550px){#meters{display:none}nav{bottom:2%;padding:3px}nav button{font-size:12px;padding:2px}u{font-size:21px;margin:0}header{top:6px}#say{font-size:12px;padding:7px 13px}}
+#talkBtn{position:absolute;top:168px;right:3%;padding:11px 16px;background:#ffdc96}
+#talkbox{font-size:14px}#talkbox button{padding:9px 12px;box-shadow:none;background:#ffe7bb}#talkbox #askBtn{background:#ffbf69}
+#chatline,#barkForm,#chips{display:flex;align-items:center;gap:6px}#pupQuestion{overflow-wrap:anywhere;color:#956142}#chatline{margin:10px 0;background:#ffebc9;padding:12px;border-radius:20px}#pupReply{flex:1;font-size:17px}#chips{flex-wrap:wrap;margin:12px 0}#chips button{font-size:13px;padding:7px}
+#pupText{border:2px solid #e9cba1;padding:11px;color:#663923;border-radius:16px;font:16px sans-serif;min-width:0;flex:1;user-select:text;-webkit-user-select:text}
+#talkbox label,#talkbox details{display:block;margin-top:14px}#talkbox summary{cursor:pointer}#talkbox details p{font-size:13px}
+@media(max-width:850px){#talkBtn{top:auto;bottom:19%;left:3%;right:auto;padding:8px 12px;font-size:13px}}
+@media(max-height:550px){#talkBtn{top:84px;bottom:auto;left:3%;right:auto;padding:7px 12px}}
 </style>
 <canvas id="world" aria-label="摸摸德芙，或点地面让它走过去"></canvas>
-<header><button id="profile" onclick="book()"><div id="avatar"></div><div>德芙<small id="lv"></small></div></button><div class="cream" id="meters"></div><div id="tools"><button onclick="menu(5)" aria-label="切换场景">📍<span id="place"></span>⌄</button><button onclick="photo()" aria-label="拍照">📷</button><button id="sound" aria-label="音效" onclick="s.mute=!s.mute;render();tone(600)"></button></div></header>
+<header><button id="profile" onclick="book()"><div id="avatar"></div><div>德芙<small id="lv"></small></div></button><div class="cream" id="meters"></div><div id="tools"><button onclick="menu(5)" aria-label="切换场景">📍<span id="place"></span>⌄</button><button onclick="photo()" aria-label="拍照">📷</button><button id="sound" aria-label="音效" onclick="muteDove()"></button></div></header>
 <div id="say" role="status"></div><nav id="dock" class="cream"></nav><button hidden id="exit" onclick="finish()">结束玩耍</button>
 <div hidden id="shade" onclick="if(event.target===this)closeMenu()"><section class="cream" id="panel"><button id="close" onclick="closeMenu()">×</button><h2 id="title"></h2><div id="grid"></div><div id="detail"></div></section></div>
-<script src="style.js?v=7"></script><script src="game.js?v=7"></script><script src="wish.js"></script></html>
+<button id="talkBtn" onclick="talkDove()">💬 聊天</button><script src="style.js?v=7"></script><script src="game.js?v=8"></script><script src="wish.js"></script><script src="voice.js?v=9"></script></html>
