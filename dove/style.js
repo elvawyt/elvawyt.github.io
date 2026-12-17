@@ -13,6 +13,7 @@ let [top,bot,hat,set]=look
 if(set||!top&&!bot&&!hat||p===2)return dog(g,p===2?0:set,p,a,b,h)
 g.save();g.translate(a,b);g.scale(h/627,h/627)
 dog(g,0,p===1||p===3?1:0,0,0,627)
+g.translate(-313.5,-627) // Garment coordinates use the top of the sprite, not its feet.
 g.shadowColor='#4e220f44';g.shadowBlur=3;g.shadowOffsetY=2
 item(g,0,top,318,301,368,bot?178:209)
 item(g,1,bot,317,442,bot===2||bot===3?408:337,bot===2?132:121)
