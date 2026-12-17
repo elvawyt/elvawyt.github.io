@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id),w=$('world'),c=w.getContext('2d'),imgs=['b','d','c','night'].map(n=>{let a=new Image;a.src=n+'.webp';return a})
 let s={v:[72,85,80,91],xp:0,room:0,wear:0,time:Date.now(),log:[],seen:[0],born:Date.now(),album:[],mute:false}
 try{Object.assign(s,JSON.parse(localStorage.doveHome))}catch{}
+delete s.look
 const places=['阳光客厅','樱花公园','海岛沙滩','星月阁楼','雪夜乐园'],clothes=['原毛','小黄鸭','草莓裙','背带裤','小恐龙'],names=['饱腹','心情','精力','清洁'],colors=['#ffa94e','#ff7985','#8cc769','#68bdeb']
 let W,H,D,X=.5,Y=.76,tx=.5,ty=.76,x,y,size,t=0,pose=0,until=0,action='',start=0,icon='',msg='',expiry=0,particles=[],audio,game=null,drag=false,lastPet=-5000
 function save(){try{localStorage.doveHome=JSON.stringify(s);return true}catch{return false}}
@@ -26,7 +27,7 @@ $('dock').innerHTML=menus.map(([a],i)=>'<button onclick="menu('+i+')"><u>'+a.spl
 function closeMenu(){$('shade').hidden=true}
 function panel(a){$('shade').hidden=false;$('title').textContent=a;$('grid').innerHTML=$('detail').innerHTML='';$('panel').scrollTop=0}
 function tile(a,fn){let el=document.createElement('button');el.innerHTML=a;el.onclick=fn;$('grid').append(el);return el}
-function menu(i){if(game)finish();if(i===4)return wardrobe();let [a,list]=menus[i];panel(a);list.forEach((label,j)=>{
+function menu(i){if(game)finish();let [a,list]=menus[i];panel(a);list.forEach((label,j)=>{
 let el=tile(i<4?'<u>'+label.split(' ')[0]+'</u>'+label.split(' ')[1]:label,()=>{closeMenu();choose(i,j,label)})
 if(i>=4){let cv=document.createElement('canvas');cv.width=180;cv.height=i===4?180:115;el.prepend(cv);let ctx=cv.getContext('2d');if(i===4)dog(ctx,j,0,90,178,172);else room(ctx,j,180,115);el.classList.toggle('on',j===(i===4?s.wear:s.room))}
 })}
@@ -73,13 +74,13 @@ size=Math.min(H*.42,W*.66)*(Y/.76)**.6;x=X*W;y=Math.min(Y*H,H-(H<550?85:W<850?12
 c.save();c.translate(x,y);c.scale(size,size);let grad=c.createRadialGradient(0,0,0,0,0,.43);grad.addColorStop(0,'#50260c88');grad.addColorStop(1,'#50260c00');c.scale(1,.18);c.fillStyle=grad;c.fillRect(-.5,-.5,1,1);c.restore()
 c.save();c.translate(x,y-(moving?Math.abs(Math.sin(t/92))*15:active&&!s.sleep?Math.sin(Math.min(1,(t-start)/480)*Math.PI)*13:0))
 if(active&&action==='转圈圈')c.scale(Math.cos((t-start)/1200*6.283),1)
-c.rotate(moving?Math.sin(t/92)*.06:0);dressed(c,s.look||[0,0,0,s.wear],0,0,size+Math.sin(t/470)*2,p);c.restore()
+c.rotate(moving?Math.sin(t/92)*.06:0);dog(c,p===2?0:s.wear,p,0,0,size+Math.sin(t/470)*2);c.restore()
 if(s.sleep)symbol('💤',x+size*.35,y-size*.66+Math.sin(t/480)*5,32)
 if(active&&!s.sleep&&!game){let a=(t-start)/1000;symbol(icon,x+Math.sin(a*5)*size*.19,y-size*(action==='吃饭'?.54:.73)+Math.cos(a*7)*15,Math.min(52,size*.18))}
 particles=particles.filter(o=>t-o.k<1050);for(let o of particles){let a=(t-o.k)/1000;if(a<0)continue;c.globalAlpha=Math.max(0,1-a);symbol(o.z,o.a+o.u*a,o.b-a*o.v,24)}c.globalAlpha=1
 if(game){let g=game;g.items.forEach((o,i)=>{o.a=o.x*W;o.b=o.y*H+(g.j===2?0:Math.sin(t/420+i)*19);if(g.j===1){c.fillStyle='#d8f9ff88';c.strokeStyle='white';c.lineWidth=2;c.beginPath();c.arc(o.a,o.b,28,0,7);c.fill();c.stroke();symbol('✨',o.a-10,o.b-10,16)}else symbol(o.used?'🍂':g.j===2?'🌿':'🦋',o.a,o.b,52)})
 if(g.moving){let a=Math.min(1,(t-g.launch)/480);symbol(g.j===0?'🎾':'🥏',g.from[0]*(1-a)+tx*W*a,g.from[1]*(1-a)+(ty*H-28)*a-Math.sin(a*Math.PI)*H*.28,40);if(!moving&&a===1){pop(x,y-50,'⭐');score()}}}
 let bubble=$('say');let line=chatter()
-if(bubble.textContent!==line)bubble.textContent=line; bubble.style.top=(game?Math.max(H*.22,W<850&&H>550?160:86):Math.max(W<850&&H>550?211:H<550?86:148,y-size-15-(s.look?.[2]?size*.1:0)))+'px'
+if(bubble.textContent!==line)bubble.textContent=line; bubble.style.top=(game?Math.max(H*.22,W<850&&H>550?160:86):Math.max(W<850&&H>550?211:H<550?86:148,y-size-15))+'px'
 requestAnimationFrame(frame)}
 say(pick(['你回来啦！摸摸我吧 ❤️','一听脚步声就知道是你。','我把最软的位置留给你啦。','今天也等到你啦！']),4600);requestAnimationFrame(frame)
